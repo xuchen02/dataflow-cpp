@@ -9,3 +9,4 @@ uses [Semantic Versioning](https://semver.org/).
 ### Added
 - Repository setup: license, contributing guide, security policy, issue and pull request templates, formatting rules.
 - Requirements, architecture, decision records and backlog.
+- CMake build with presets for MSVC, GCC and Clang (Debug and Release), warnings as errors, a `dataflow` library and a `dataflow` command-line program with `--help` and `--version`.
