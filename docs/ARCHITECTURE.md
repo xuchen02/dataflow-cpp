@@ -57,7 +57,7 @@ library has no dependency on the command line, so it can be tested and benchmark
 
 | Library | Use | License |
 |---------|-----|---------|
-| GoogleTest | Unit and integration tests | BSD-3-Clause |
+| GoogleTest 1.18.0 | Unit and integration tests | BSD-3-Clause |
 | Google Benchmark | Benchmarks | Apache-2.0 |
 | nlohmann/json | JSON Lines parsing and writing | MIT |
 | CLI11 | Command-line parsing | BSD-3-Clause |
