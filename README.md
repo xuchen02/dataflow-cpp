@@ -40,6 +40,7 @@ Windows, GCC 13+ or Clang 17+ on Linux. Each compiler has a Debug and a Release 
 # Linux
 cmake --preset gcc-debug            # or clang-debug, gcc-release, clang-release
 cmake --build --preset gcc-debug
+ctest --preset gcc-debug            # run the tests
 ./build/gcc-debug/bin/dataflow --version
 ```
 
@@ -47,11 +48,15 @@ cmake --build --preset gcc-debug
 # Windows, from a "Developer PowerShell for VS 2022" (it puts cl and Ninja on the PATH)
 cmake --preset msvc-debug           # or msvc-release
 cmake --build --preset msvc-debug
+ctest --preset msvc-debug           # run the tests
 .\build\msvc-debug\bin\dataflow.exe --version
 ```
 
 Warnings are errors on every compiler. While experimenting locally you can turn that off for one
 build with `cmake --preset <name> --compile-no-warning-as-error`; CI always keeps it on.
+
+The first configure downloads GoogleTest (pinned version, checked against a SHA-256 hash). To build
+without tests, add `-DDATAFLOW_BUILD_TESTS=OFF`.
 
 ## Project layout
 
@@ -59,7 +64,8 @@ build with `cmake --preset <name> --compile-no-warning-as-error`; CI always keep
 include/dataflow/   public headers of the library
 src/                the dataflow library
 apps/dataflow/      the command-line program
-cmake/              shared compiler settings (warnings, C++20)
+tests/              GoogleTest unit tests and command-line smoke tests
+cmake/              shared compiler settings and pinned third-party dependencies
 docs/               requirements, architecture, decisions, backlog
 ```
 
