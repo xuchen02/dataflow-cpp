@@ -1,0 +1,8 @@
+version: 2
+updates:
+  # C++ dependencies are pinned in CMake (FetchContent), which Dependabot does not read;
+  # they are reviewed by hand. Workflow actions are kept current here.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

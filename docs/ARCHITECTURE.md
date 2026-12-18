@@ -1,0 +1,70 @@
+# DataFlow — Architecture
+
+## Overview
+
+```mermaid
+flowchart LR
+    In[(CSV / JSON Lines)] --> R[Reader thread<br/>splits input into chunks]
+    R -->|bounded queue| W1[Worker 1]
+    R -->|bounded queue| W2[Worker 2]
+    R -->|bounded queue| WN[Worker N]
+    W1 & W2 & WN -->|results by sequence number| O[Writer thread<br/>reorders, formats, writes]
+    O --> Out[(CSV / JSON Lines)]
+    W1 & W2 & WN -.-> S[Statistics<br/>atomics + per-stage timers]
+```
+
+- **One reader** reads the file in large blocks and cuts them into chunks at record boundaries. A CSV quoted field may contain a newline, so the cut must follow quote state.
+- **N workers** take chunks from a bounded queue. For each chunk they parse records, apply the filter, apply the transforms and format the output text.
+- **One writer** receives finished chunks, puts them back in input order with a small reorder buffer (unless `--unordered`), and writes them.
+- **Back-pressure:** both queues are bounded. A slow writer blocks the workers, and busy workers block the reader, so memory stays bounded (NFR-5).
+
+## Components (one CMake library, a CLI on top)
+
+| Component | Responsibility | Key types |
+|-----------|----------------|-----------|
+| `core` | Value model and records | `Value` (`std::variant` of null, bool, int64, double, string), `Schema` (name → index), `Record`, `Chunk` |
+| `io` | Reading blocks, splitting chunks, CSV and JSON Lines parsing and writing | `ChunkReader`, `CsvParser`, `JsonLinesParser`, `CsvWriter`, `JsonLinesWriter` |
+| `expr` | Expression language: lexer, recursive-descent parser, type checking against the schema, evaluation | `Lexer`, `Parser`, `Expression` (AST), `Evaluator` |
+| `transform` | Select, drop, rename, derive, cast | `TransformStep`, `TransformPlan` |
+| `concurrency` | Bounded blocking queue, thread pool, cancellation | `BoundedQueue<T>`, `ThreadPool`, `std::jthread`, `std::stop_token` |
+| `pipeline` | Wires reader, workers and writer; applies the error policy; collects statistics | `Pipeline`, `PipelineConfig`, `ErrorPolicy`, `Statistics` |
+| `cli` | Argument parsing, commands `run`, `generate`, `--help`, exit codes, Ctrl+C handling | `main.cpp`, `Commands` |
+
+Dependencies point downward: `cli → pipeline → (io, expr, transform, concurrency) → core`. The
+library has no dependency on the command line, so it can be tested and benchmarked directly.
+
+## Concurrency design
+
+- `BoundedQueue<T>`: a `std::deque` with one `std::mutex` and two `std::condition_variable`s (not full, not empty). `push` and `pop` wait with a `std::stop_token`, so cancellation wakes every waiting thread. `close()` lets consumers drain what is left and then stop.
+- `ThreadPool`: owns its `std::jthread`s (RAII: joined on destruction, also during an exception).
+- **Shutdown is a tested path:** normal end, the first error under `--on-error fail`, Ctrl+C, and an exception in a worker must all stop every thread, with no deadlock and no lost chunk. These cases have their own stress tests, run under ThreadSanitizer.
+- Statistics use `std::atomic` counters. Per-thread timings are merged at the end, so the hot path takes no lock.
+
+## Error handling
+
+- **Per-record problems** (a malformed field, a type mismatch, division by zero) are values, not exceptions: `Result<T>` holding either the value or an `Error { line, column, message }`. They're frequent and expected, so they must be cheap.
+- **Configuration and I/O problems** (a bad expression, an unreadable file, a disk full) throw at the boundary and end the run with a clear message and a documented exit code.
+- A worker's exception is captured and handed to the main thread (`std::exception_ptr`), which stops the pipeline and rethrows.
+
+## Build, quality and portability
+
+- CMake 3.28+ with presets: `windows-msvc`, `linux-gcc`, `linux-clang`, plus `asan`, `tsan` and `coverage` variants.
+- Warnings as errors: `/W4 /WX /permissive-` (MSVC), `-Wall -Wextra -Wpedantic -Wconversion -Werror` (GCC, Clang).
+- CI matrix on GitHub Actions: Windows MSVC, Ubuntu GCC, Ubuntu Clang; ASan + UBSan and TSan jobs; clang-tidy; coverage with gcovr; benchmarks reported (not gated: shared runners are too noisy for a pass/fail threshold).
+- No platform-specific code outside `io` (file reading) and `cli` (Ctrl+C), each with a small Windows and POSIX implementation.
+
+## Third-party dependencies (fetched by CMake at pinned versions)
+
+| Library | Use | License |
+|---------|-----|---------|
+| GoogleTest | Unit and integration tests | BSD-3-Clause |
+| Google Benchmark | Benchmarks | Apache-2.0 |
+| nlohmann/json | JSON Lines parsing and writing | MIT |
+| CLI11 | Command-line parsing | BSD-3-Clause |
+
+Everything else (CSV parser, expression language, queue, thread pool) is written in the project,
+because those are the parts worth showing.
+
+## Decisions
+
+The main choices and their alternatives are recorded in [DECISIONS.md](DECISIONS.md) (ADR-001 to ADR-005).

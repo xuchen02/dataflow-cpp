@@ -1,0 +1,37 @@
+# Build output (CMake presets put everything under build/)
+build/
+out/
+cmake-build-*/
+CMakeUserPresets.json
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+*.user
+
+# Compiled files
+*.o
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.a
+*.lib
+*.so
+*.dll
+
+# Coverage and profiling
+*.gcda
+*.gcno
+*.profraw
+*.profdata
+coverage/
+
+# Generated benchmark and test data
+*.generated.csv
+*.generated.jsonl
+
+# OS noise
+Thumbs.db
+.DS_Store
