@@ -33,8 +33,35 @@ dataflow run --input events.csv \
 
 ## Building
 
-Build instructions come with the CMake skeleton (issue #2). Planned toolchains: Visual Studio 2022
-(MSVC) with CMake and Ninja on Windows; GCC or Clang with CMake on Linux.
+Requirements: CMake 3.28 or newer, Ninja, and a C++20 compiler: Visual Studio 2022 (MSVC) on
+Windows, GCC 13+ or Clang 17+ on Linux. Each compiler has a Debug and a Release preset.
+
+```bash
+# Linux
+cmake --preset gcc-debug            # or clang-debug, gcc-release, clang-release
+cmake --build --preset gcc-debug
+./build/gcc-debug/bin/dataflow --version
+```
+
+```powershell
+# Windows, from a "Developer PowerShell for VS 2022" (it puts cl and Ninja on the PATH)
+cmake --preset msvc-debug           # or msvc-release
+cmake --build --preset msvc-debug
+.\build\msvc-debug\bin\dataflow.exe --version
+```
+
+Warnings are errors on every compiler. While experimenting locally you can turn that off for one
+build with `cmake --preset <name> --compile-no-warning-as-error`; CI always keeps it on.
+
+## Project layout
+
+```text
+include/dataflow/   public headers of the library
+src/                the dataflow library
+apps/dataflow/      the command-line program
+cmake/              shared compiler settings (warnings, C++20)
+docs/               requirements, architecture, decisions, backlog
+```
 
 ## License
 
