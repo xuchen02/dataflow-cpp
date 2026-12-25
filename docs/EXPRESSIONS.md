@@ -17,8 +17,8 @@ status == 'error' && && latency_ms > 200
                      ^ expected a value, a field name or '(', found '&&'
 ```
 
-This page covers the syntax (#8). What each operator does with each type, including `null`, is
-added with type checking and evaluation (#9).
+The syntax comes first, then what each operator does with each type (including `null`), then the
+errors.
 
 ## Syntax
 
@@ -75,7 +75,81 @@ The nesting limit comes from a measurement, not a guess. A first version allowed
 its own test overflowed the stack in an MSVC Debug build. Measured on the 1 MiB main-thread stack
 of Windows, Debug survives 159 levels and Release 296, so 64 leaves nearly 2.5 times headroom (159 / 64).
 
-## Errors
+## Types and values
+
+Values have the five types of the data model (docs/DATA_MODEL.md): `null`, `bool`, `int`
+(64-bit), `double` and `string`.
+
+| Operator | Accepts | Gives |
+|----------|---------|-------|
+| `+ - *` | two numbers | `int` if both are `int`, otherwise `double` |
+| `/` | two numbers | always `double`: `7 / 2` is `3.5`, because integer division would silently drop the remainder |
+| unary `-` | a number | the same type |
+| `< <= > >=` | two numbers, or two strings | `bool` |
+| `== !=` | two numbers, two strings, or two booleans; `null` with anything | `bool` |
+| `contains`, `starts_with` | two strings | `bool` |
+| `&& \|\|`, `!` | booleans (and `null`, see below) | `bool` |
+
+- **Numbers compare by value:** `1 == 1.0` is true, and so is `-0.0 == 0`. The comparison is
+  exact. `9007199254740993 == 9007199254740992.0` is false, although converting the integer to a
+  double would make them look equal.
+- **Strings compare byte by byte**, which for UTF-8 is the order of the code points: `'B' < 'a'`
+  and `'z' < 'é'`. There is no locale-dependent ordering and no case folding.
+- **Mixing types is an error, not `false`:** `'200' == 200` does not quietly give false. A string
+  is never converted to a number, or the other way round. Arithmetic is on numbers only (no string
+  concatenation, no arithmetic on booleans).
+- In mixed arithmetic the `int` is converted to `double`, which is exact up to 2^53.
+
+### `null`
+
+`null` is a missing value (an empty CSV field).
+
+- `== null` and `!= null` test for it. `null == null` is true, and `x == null` is false for any
+  other value.
+- Every other operator gives `null` when an operand is `null`. So `latency_ms > 200` is `null` for a
+  record without a latency, and `latency_ms * 2` is `null` too.
+- `&&`, `||` and `!` use three-valued logic: `null` means "unknown". `false && null` is false
+  and `true || null` is true, because the unknown side cannot change the answer. `true && null`,
+  `false || null` and `!null` are `null`.
+- **A filter keeps a record only when the condition is `true`.** `null` drops it, as in SQL's
+  `WHERE`. To keep records without a latency, say so: `latency_ms == null || latency_ms > 200`.
+
+### Short-circuit evaluation
+
+`&&` and `||` evaluate the right side only when the left side does not decide the result, as in
+C++. So `count != 0 && total / count > 2` never divides by zero.
+
+## Checking before reading data
+
+An expression is checked against the input's schema before the first record is read:
+
+- **An unknown field is an error**, with a suggestion when a column has a similar name:
+  `unknown field 'latncy_ms' (did you mean 'latency_ms'?)`.
+- **Operator types are checked as far as the schema knows them.** A column with a forced type
+  holds that type or `null`, so with `name` forced to `string`, `name > 5` is rejected before
+  reading: `cannot apply '>' to string and int`. A column without a forced type can hold any type,
+  so its operations can only be checked per record.
+- **A filter must be able to give true or false.** `latency_ms * 2` as a filter is rejected:
+  `a condition must give true or false, but this expression gives null or int or double`.
+
+## Errors while evaluating
+
+These depend on the values of one record. That record is reported and skipped, or the run stops,
+depending on the error policy (FR-8). Each message ends with the part of the expression that
+failed.
+
+| Example | Error |
+|---------|-------|
+| `total / count` with `count` = 0 | division by zero in 'total / count' |
+| `a * b` beyond 64 bits | integer overflow in 'a * b' |
+| `x * 1e300` beyond `double` | result out of range in 'x * 1e300' |
+| `code == 200` with `code` = `abc` | cannot apply '==' to string and int in 'code == 200' |
+| `active && x` with `active` = 5 | '&&' needs true, false or null, but got int in 'active && x' |
+| `flag` as a filter with `flag` = `yes` | a condition must give true or false, but gave string |
+
+A result is never infinite or NaN, so derived values can always be written back as text.
+
+## Syntax errors
 
 Each error has the column where the problem starts (1-based, counted in bytes) and a message:
 

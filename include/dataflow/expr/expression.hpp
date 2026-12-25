@@ -66,10 +66,11 @@ struct Binary
     BinaryOp op;
     ExpressionPtr left;
     ExpressionPtr right;
+    Span op_span; ///< where the operator is, so that a type error can point at it
 };
 
 /// A node of the syntax tree, with the part of the source text it came from (for error messages
-/// from type checking, #9).
+/// from type checking and evaluation).
 struct Expression
 {
     std::variant<Literal, Field, Unary, Binary> node;

@@ -118,7 +118,7 @@ private:
         }
         while (const auto op = match(peek().kind))
         {
-            advance();
+            const Span op_span = advance().span;
             auto right = (this->*operand)();
             if (!right)
             {
@@ -127,7 +127,7 @@ private:
             ExpressionPtr l = std::move(left).value();
             ExpressionPtr r = std::move(right).value();
             const Span span = join(l->span, r->span);
-            left = make_node(Binary{.op = *op, .left = std::move(l), .right = std::move(r)}, span);
+            left = make_node(Binary{.op = *op, .left = std::move(l), .right = std::move(r), .op_span = op_span}, span);
         }
         return left;
     }
@@ -158,7 +158,7 @@ private:
         {
             return left;
         }
-        advance();
+        const Span op_span = advance().span;
         auto right = parse_additive();
         if (!right)
         {
@@ -171,7 +171,7 @@ private:
         ExpressionPtr l = std::move(left).value();
         ExpressionPtr r = std::move(right).value();
         const Span span = join(l->span, r->span);
-        return make_node(Binary{.op = *op, .left = std::move(l), .right = std::move(r)}, span);
+        return make_node(Binary{.op = *op, .left = std::move(l), .right = std::move(r), .op_span = op_span}, span);
     }
 
     Parsed parse_additive()

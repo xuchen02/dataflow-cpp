@@ -24,7 +24,7 @@ flowchart LR
 |-----------|----------------|-----------|
 | `core` | Value model and records | `Value` (`std::variant` of null, bool, int64, double, string), `Schema` (name → index), `Record`, `Chunk` |
 | `io` | Reading blocks, splitting chunks, CSV and JSON Lines parsing and writing | `ChunkReader`, `CsvReader`, `JsonLinesReader`, `CsvWriter`, `JsonLinesWriter` |
-| `expr` | Expression language: lexer, recursive-descent parser, type checking against the schema, evaluation | `Lexer`, `Parser`, `Expression` (AST), `Evaluator` |
+| `expr` | Expression language: lexer, recursive-descent parser, type checking against the schema, evaluation | `tokenize`, `parse_expression`, `Expression` (AST), `CompiledExpression`, `TypeSet` |
 | `transform` | Select, drop, rename, derive, cast | `TransformStep`, `TransformPlan` |
 | `concurrency` | Bounded blocking queue, thread pool, cancellation | `BoundedQueue<T>`, `ThreadPool`, `std::jthread`, `std::stop_token` |
 | `pipeline` | Wires reader, workers and writer; applies the error policy; collects statistics | `Pipeline`, `PipelineConfig`, `ErrorPolicy`, `Statistics` |
@@ -86,3 +86,18 @@ because those are the parts worth showing.
 ## Decisions
 
 The main choices and their alternatives are recorded in [DECISIONS.md](DECISIONS.md) (ADR-001 to ADR-005).
+
+## Compiling an expression
+
+An expression goes through three stages, each with its own data structure:
+
+1. **Syntax tree** (`parse_expression`): `unique_ptr` nodes that mirror the grammar, with the
+   source span of every node and operator.
+2. **Compiled form** (`CompiledExpression::compile`): one `std::vector` of nodes, children before
+   parents, linked by index. Field names are resolved to column indices and each node gets the
+   set of types it may produce (`TypeSet`, a 5-bit mask), from one operator table that the
+   evaluator uses too. Unknown fields and impossible operator types fail here, before reading data.
+3. **Evaluation** (`evaluate`, `matches`): a walk over the compiled nodes for one record. The
+   intermediate values hold strings as `std::string_view` into the literal or the field, which is
+   possible because no operator creates a string, so a filter allocates nothing per record. The
+   compiled expression is immutable, so all worker threads share one instance without locking.
