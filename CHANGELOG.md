@@ -11,3 +11,4 @@ uses [Semantic Versioning](https://semver.org/).
 - Requirements, architecture, decision records and backlog.
 - CMake build with presets for MSVC, GCC and Clang (Debug and Release), warnings as errors, a `dataflow` library and a `dataflow` command-line program with `--help` and `--version`.
 - GoogleTest 1.18.0 (pinned, SHA-256 checked) with CTest test presets, first unit tests and command-line smoke tests.
+- GitHub Actions CI: Debug and Release builds and tests on Windows (MSVC), Linux GCC and Linux Clang for every pull request and push to `main`.

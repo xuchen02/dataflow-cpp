@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege: the workflow only needs to read the repository.
+permissions:
+  contents: read
+
+# Cancel superseded runs on the same branch or pull request.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    # The job names are the required status checks on main: keep them stable.
+    name: Build and test (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      # Every platform reports its own result, even when another one fails.
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-msvc
+            os: windows-2025
+            compiler: msvc
+          - name: linux-gcc
+            os: ubuntu-24.04
+            compiler: gcc
+          - name: linux-clang
+            os: ubuntu-24.04
+            compiler: clang
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Ninja (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ninja-build
+
+      - name: Show tool versions (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          cmake --version | head -1
+          echo "ninja $(ninja --version)"
+          if [ "${{ matrix.compiler }}" = gcc ]; then g++ --version | head -1; else clang++ --version | head -1; fi
+
+      # Debug and Release in one job: Debug keeps assertions and checked iterators,
+      # Release is what users run and lets the optimizer expose different warnings.
+      - name: Build and test, Debug and Release (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          for config in debug release; do
+            preset="${{ matrix.compiler }}-${config}"
+            echo "::group::${preset}"
+            cmake --preset "${preset}"
+            cmake --build --preset "${preset}"
+            ctest --preset "${preset}"
+            echo "::endgroup::"
+          done
+
+      # MSVC needs the Visual Studio developer environment (cl and Ninja on the PATH).
+      # vswhere finds the installed Visual Studio, so no third-party action is needed.
+      - name: Build and test, Debug and Release (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VS_PATH=%%i"
+          if not defined VS_PATH (echo Visual Studio with C++ tools not found & exit /b 1)
+          call "%VS_PATH%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          cmake --version
+          echo ninja & ninja --version
+          for %%c in (debug release) do (
+            echo ::group::msvc-%%c
+            cmake --preset msvc-%%c || exit /b 1
+            cmake --build --preset msvc-%%c || exit /b 1
+            ctest --preset msvc-%%c || exit /b 1
+            echo ::endgroup::
+          )

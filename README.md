@@ -1,5 +1,8 @@
 # DataFlow
 
+[![CI](https://github.com/xuchen02/dataflow-cpp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xuchen02/dataflow-cpp/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A modern C++20 data processing engine: read CSV or JSON Lines, filter and transform records with a
 small expression language, and write the result, spread over a pool of threads with bounded memory
 and processing statistics at the end.
@@ -33,8 +36,11 @@ dataflow run --input events.csv \
 
 ## Building
 
-Requirements: CMake 3.28 or newer, Ninja, and a C++20 compiler: Visual Studio 2022 (MSVC) on
-Windows, GCC 13+ or Clang 17+ on Linux. Each compiler has a Debug and a Release preset.
+Requirements: CMake 3.28 or newer, Ninja, and a C++20 compiler: Visual Studio 2022 or newer (MSVC)
+on Windows, GCC 13+ or Clang 18+ on Linux. Each compiler has a Debug and a Release preset.
+
+CI builds and tests both presets on every pull request with Visual Studio 2026 (MSVC 19.52) on
+Windows Server 2025, and GCC 13.3 and Clang 18.1 on Ubuntu 24.04.
 
 ```bash
 # Linux
@@ -45,7 +51,7 @@ ctest --preset gcc-debug            # run the tests
 ```
 
 ```powershell
-# Windows, from a "Developer PowerShell for VS 2022" (it puts cl and Ninja on the PATH)
+# Windows, from a "Developer PowerShell" for Visual Studio (it puts cl and Ninja on the PATH)
 cmake --preset msvc-debug           # or msvc-release
 cmake --build --preset msvc-debug
 ctest --preset msvc-debug           # run the tests
