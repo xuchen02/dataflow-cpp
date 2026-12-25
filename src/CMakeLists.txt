@@ -2,6 +2,9 @@ add_library(dataflow
     core/inference.cpp
     core/schema.cpp
     core/value.cpp
+    expr/expression.cpp
+    expr/lexer.cpp
+    expr/parser.cpp
     io/chunk_reader.cpp
     io/csv_reader.cpp
     io/csv_writer.cpp
