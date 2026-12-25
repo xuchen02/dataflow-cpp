@@ -1,5 +1,8 @@
 # DataFlow
 
+[![CI](https://github.com/xuchen02/dataflow-cpp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xuchen02/dataflow-cpp/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A modern C++20 data processing engine: read CSV or JSON Lines, filter and transform records with a
 small expression language, and write the result, spread over a pool of threads with bounded memory
 and processing statistics at the end.
