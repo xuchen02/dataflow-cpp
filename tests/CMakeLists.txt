@@ -8,6 +8,8 @@ add_executable(dataflow_tests
     core/result_test.cpp
     core/schema_test.cpp
     core/value_test.cpp
+    io/csv_reader_test.cpp
+    io/csv_writer_test.cpp
     version_test.cpp
 )
 target_link_libraries(dataflow_tests PRIVATE dataflow::dataflow dataflow::options GTest::gtest_main)

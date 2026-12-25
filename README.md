@@ -32,6 +32,7 @@ dataflow run --input events.csv \
 | [Requirements](docs/REQUIREMENTS.md) | What DataFlow does and the quality bar it must meet |
 | [Architecture](docs/ARCHITECTURE.md) | Threads, queues, components, error handling, build |
 | [Data model](docs/DATA_MODEL.md) | Value types, schema, and which type each input text becomes |
+| [Formats](docs/FORMATS.md) | How CSV is read and written, and which input is an error |
 | [Decisions](docs/DECISIONS.md) | Architecture Decision Records |
 | [Backlog](docs/BACKLOG.md) | Milestones and issues |
 

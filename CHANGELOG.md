@@ -14,3 +14,4 @@ uses [Semantic Versioning](https://semver.org/).
 - GitHub Actions CI: Debug and Release builds and tests on Windows (MSVC), Linux GCC and Linux Clang for every pull request and push to `main`.
 - Data model: `Value` (null, bool, int, double, string), `Schema` with forced column types, `Record`, `Chunk`, and `Result<T>` for per-record errors.
 - Type inference and forced-type conversion with documented rules (docs/DATA_MODEL.md).
+- Strict RFC 4180 CSV reader and writer: quoted fields with delimiters, quotes and line breaks, LF and CRLF, configurable delimiter, UTF-8 BOM removal, errors with line and column, and recovery at the next line (docs/FORMATS.md).
