@@ -1,4 +1,7 @@
 add_library(dataflow
+    core/inference.cpp
+    core/schema.cpp
+    core/value.cpp
     version.cpp
 )
 add_library(dataflow::dataflow ALIAS dataflow)

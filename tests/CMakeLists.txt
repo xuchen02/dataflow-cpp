@@ -4,6 +4,10 @@ dataflow_fetch_googletest()
 
 # Unit tests of the library: one executable, every TEST registered separately with CTest.
 add_executable(dataflow_tests
+    core/inference_test.cpp
+    core/result_test.cpp
+    core/schema_test.cpp
+    core/value_test.cpp
     version_test.cpp
 )
 target_link_libraries(dataflow_tests PRIVATE dataflow::dataflow dataflow::options GTest::gtest_main)

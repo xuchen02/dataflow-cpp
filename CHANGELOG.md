@@ -12,3 +12,5 @@ uses [Semantic Versioning](https://semver.org/).
 - CMake build with presets for MSVC, GCC and Clang (Debug and Release), warnings as errors, a `dataflow` library and a `dataflow` command-line program with `--help` and `--version`.
 - GoogleTest 1.18.0 (pinned, SHA-256 checked) with CTest test presets, first unit tests and command-line smoke tests.
 - GitHub Actions CI: Debug and Release builds and tests on Windows (MSVC), Linux GCC and Linux Clang for every pull request and push to `main`.
+- Data model: `Value` (null, bool, int, double, string), `Schema` with forced column types, `Record`, `Chunk`, and `Result<T>` for per-record errors.
+- Type inference and forced-type conversion with documented rules (docs/DATA_MODEL.md).
