@@ -130,7 +130,7 @@ namespace
     case ValueType::Null:
         return "null";
     case ValueType::String:
-        return quote_string(*value.get_if<std::string>());
+        return quote_string(std::get<std::string>(value.storage()));
     case ValueType::Bool:
     case ValueType::Int:
     case ValueType::Double:

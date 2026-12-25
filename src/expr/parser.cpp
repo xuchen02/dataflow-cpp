@@ -247,7 +247,9 @@ private:
             return make_node(Literal{.value = Value::null()}, token.span);
         case TokenKind::Identifier:
             advance();
-            return make_node(Field{.name = *token.value.get_if<std::string>()}, token.span);
+            // The lexer always gives an identifier its name; std::get throws rather than reading
+            // through a null pointer if that ever stops being true.
+            return make_node(Field{.name = std::get<std::string>(token.value.storage())}, token.span);
         case TokenKind::LeftParen:
             return parse_parenthesized();
         default:
