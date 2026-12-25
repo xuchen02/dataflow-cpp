@@ -8,6 +8,8 @@ add_executable(dataflow_tests
     core/result_test.cpp
     core/schema_test.cpp
     core/value_test.cpp
+    expr/lexer_test.cpp
+    expr/parser_test.cpp
     io/chunk_reader_test.cpp
     io/csv_reader_test.cpp
     io/csv_writer_test.cpp
