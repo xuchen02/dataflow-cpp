@@ -43,8 +43,13 @@ public:
     [[nodiscard]] static Schema from_names(const std::vector<std::string>& names);
 
     [[nodiscard]] std::size_t size() const noexcept { return columns_.size(); }
-    [[nodiscard]] const std::vector<Column>& columns() const noexcept { return columns_; }
-    [[nodiscard]] const Column& column(std::size_t index) const { return columns_.at(index); }
+    // The accessors return references into the schema, so they are not callable on a temporary:
+    // in C++20, `for (auto& c : Schema::from_names(names).columns())` destroys the schema before
+    // the loop body runs. Deleting the rvalue overloads turns that bug into a compile error.
+    [[nodiscard]] const std::vector<Column>& columns() const& noexcept { return columns_; }
+    [[nodiscard]] const Column& column(std::size_t index) const& { return columns_.at(index); }
+    const std::vector<Column>& columns() const&& = delete;
+    const Column& column(std::size_t index) const&& = delete;
 
     /// The index of the column called `name`, if there is one.
     [[nodiscard]] std::optional<std::size_t> find(std::string_view name) const;

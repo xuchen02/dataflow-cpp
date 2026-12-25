@@ -4,6 +4,7 @@
 #include <gtest/gtest.h>
 
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -26,7 +27,8 @@ TEST(Schema, KeepsColumnOrderAndFindsColumnsByName)
 
 TEST(Schema, FromNamesInfersEveryColumn)
 {
-    for (const auto& column : Schema::from_names({"a", "b"}).columns())
+    const auto schema = Schema::from_names({"a", "b"});
+    for (const auto& column : schema.columns())
     {
         EXPECT_FALSE(column.type.has_value());
     }
@@ -67,7 +69,8 @@ TEST(Schema, EmptySchemaIsValid)
 
 TEST(Schema, ColumnOutOfRangeThrows)
 {
-    EXPECT_THROW((void)Schema::from_names({"a"}).column(1), std::out_of_range);
+    const auto schema = Schema::from_names({"a"});
+    EXPECT_THROW((void)schema.column(1), std::out_of_range);
 }
 
 TEST(Chunk, ChunksShareOneImmutableSchema)
