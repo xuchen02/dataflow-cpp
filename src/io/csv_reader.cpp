@@ -45,7 +45,7 @@ bool CsvReader::at_line_end() const noexcept
 
 void CsvReader::consume_line_end() noexcept
 {
-    pos_ += text_[pos_] == '\r' ? 2 : 1;
+    pos_ += text_[pos_] == '\r' ? std::size_t{2} : std::size_t{1};
     ++line_;
     line_start_ = pos_;
 }
