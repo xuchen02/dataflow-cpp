@@ -33,7 +33,7 @@ dataflow run --input events.csv \
 | [Architecture](docs/ARCHITECTURE.md) | Threads, queues, components, error handling, build |
 | [Data model](docs/DATA_MODEL.md) | Value types, schema, and which type each input text becomes |
 | [Formats](docs/FORMATS.md) | How CSV is read and written, and which input is an error |
-| [Expressions](docs/EXPRESSIONS.md) | The filter and derive language: syntax, precedence, grammar, errors |
+| [Expressions](docs/EXPRESSIONS.md) | The filter and derive language: syntax, types, `null`, checking, errors |
 | [Decisions](docs/DECISIONS.md) | Architecture Decision Records |
 | [Backlog](docs/BACKLOG.md) | Milestones and issues |
 
