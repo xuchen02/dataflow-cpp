@@ -73,7 +73,7 @@ printing the tree recurses once per level).
 
 The nesting limit comes from a measurement, not a guess. A first version allowed 200 levels, and
 its own test overflowed the stack in an MSVC Debug build. Measured on the 1 MiB main-thread stack
-of Windows, Debug survives 159 levels and Release 296, so 64 leaves at least 2.5 times headroom.
+of Windows, Debug survives 159 levels and Release 296, so 64 leaves nearly 2.5 times headroom (159 / 64).
 
 ## Errors
 

@@ -12,8 +12,8 @@ namespace dataflow::expr
 
 /// Parentheses and unary operators nested deeper than this are an error, not a stack overflow.
 /// Each level costs about a dozen parser frames. Measured on the 1 MiB main-thread stack of
-/// Windows: MSVC Debug overflows above 159 levels and Release above 296, so 64 leaves at least 2.5x
-/// headroom and is still far beyond any real filter.
+/// Windows: MSVC Debug overflows above 159 levels and Release above 296, so 64 leaves nearly 2.5x
+/// headroom (159 / 64) and is still far beyond any real filter.
 inline constexpr std::size_t max_nesting_depth = 64;
 
 /// Longer expressions are an error. Without parentheses, `1+1+1+...` still builds a tree as deep
