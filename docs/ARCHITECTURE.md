@@ -23,7 +23,7 @@ flowchart LR
 | Component | Responsibility | Key types |
 |-----------|----------------|-----------|
 | `core` | Value model and records | `Value` (`std::variant` of null, bool, int64, double, string), `Schema` (name → index), `Record`, `Chunk` |
-| `io` | Reading blocks, splitting chunks, CSV and JSON Lines parsing and writing | `ChunkReader`, `CsvParser`, `JsonLinesParser`, `CsvWriter`, `JsonLinesWriter` |
+| `io` | Reading blocks, splitting chunks, CSV and JSON Lines parsing and writing | `ChunkReader`, `CsvReader`, `JsonLinesReader`, `CsvWriter`, `JsonLinesWriter` |
 | `expr` | Expression language: lexer, recursive-descent parser, type checking against the schema, evaluation | `Lexer`, `Parser`, `Expression` (AST), `Evaluator` |
 | `transform` | Select, drop, rename, derive, cast | `TransformStep`, `TransformPlan` |
 | `concurrency` | Bounded blocking queue, thread pool, cancellation | `BoundedQueue<T>`, `ThreadPool`, `std::jthread`, `std::stop_token` |
