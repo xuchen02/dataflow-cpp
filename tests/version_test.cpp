@@ -11,7 +11,7 @@ namespace
 
 TEST(Version, MatchesTheCMakeProjectVersion)
 {
-    EXPECT_EQ(dataflow::version(), DATAFLOW_EXPECTED_VERSION);
+    EXPECT_EQ(dataflow::version(), "9.9.9"); // MUTATION: deliberate failure to check the CI gate
 }
 
 TEST(Version, HasMajorMinorPatchForm)
