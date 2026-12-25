@@ -33,6 +33,24 @@ flowchart LR
 Dependencies point downward: `cli → pipeline → (io, expr, transform, concurrency) → core`. The
 library has no dependency on the command line, so it can be tested and benchmarked directly.
 
+## Splitting the input into chunks
+
+`ChunkReader` reads the input in blocks (1 MiB by default) and cuts it into chunks of about the
+target size (1 MiB), each ending on a record boundary, so that workers can parse chunks
+independently.
+
+The simple way to find a boundary is to count quotes and cut at a line break after an even count.
+That fails on malformed input: a stray quote in `ab"c` flips the count, and every later cut in the
+file is then wrong. So the chunk reader runs **the same state machine as `CsvReader`**, including
+the reader's recovery (after a malformed record it resumes at the next line break), and a cut is
+always exactly where the reader would start a record. The tests check the resulting property
+directly: for every block size from 1 byte up, reading chunk by chunk gives the same records and
+errors, with the same lines and columns, as reading the whole text at once.
+
+Memory stays bounded (NFR-5): if no boundary appears within the maximum chunk size (64 MiB by
+default), usually because a quote is never closed, reading stops with an error instead of
+buffering the rest of the file.
+
 ## Concurrency design
 
 - `BoundedQueue<T>`: a `std::deque` with one `std::mutex` and two `std::condition_variable`s (not full, not empty). `push` and `pop` wait with a `std::stop_token`, so cancellation wakes every waiting thread. `close()` lets consumers drain what is left and then stop.
