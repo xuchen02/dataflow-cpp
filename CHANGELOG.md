@@ -15,3 +15,4 @@ uses [Semantic Versioning](https://semver.org/).
 - Data model: `Value` (null, bool, int, double, string), `Schema` with forced column types, `Record`, `Chunk`, and `Result<T>` for per-record errors.
 - Type inference and forced-type conversion with documented rules (docs/DATA_MODEL.md).
 - Strict RFC 4180 CSV reader and writer: quoted fields with delimiters, quotes and line breaks, LF and CRLF, configurable delimiter, UTF-8 BOM removal, errors with line and column, and recovery at the next line (docs/FORMATS.md).
+- Chunk reader: reads input in blocks and cuts it into chunks on record boundaries, following the CSV reader's own state machine so that quoted line breaks and malformed records never shift a cut; bounded by a maximum chunk size.
